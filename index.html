@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Μαθαίνω τον Υπολογιστή</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;background:#f8f8f8;color:#1a1a1a;user-select:none}
+.app{padding:1.2rem;width:100%;max-width:1100px;margin:0 auto;min-height:90vh}
+.header{text-align:center;padding:1.8rem 1rem;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:16px;color:white;margin-bottom:1.5rem}
+.header h1{font-size:26px;font-weight:500;margin-bottom:6px}
+.header p{font-size:15px;opacity:0.85}
+.level-tabs{display:flex;gap:10px;margin-bottom:1.5rem}
+.level-tab{flex:1;padding:14px 10px;border:2px solid #ddd;border-radius:12px;background:white;cursor:pointer;text-align:center;transition:all 0.2s;font-size:15px;font-weight:500;color:#666}
+.level-tab.active{border-color:#4f46e5;background:#eef2ff;color:#4f46e5}
+.level-tab:hover:not(.active){background:#f5f5f5}
+.level-tab .emoji{font-size:28px;display:block;margin-bottom:5px}
+.progress-bar{height:10px;background:#e5e5e5;border-radius:5px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);border-radius:5px;transition:width 0.5s}
+.progress-text{display:flex;justify-content:space-between;font-size:13px;color:#666;margin-bottom:6px}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:1.5rem}
+.lesson-card{background:white;border:2px solid #e0e0e0;border-radius:14px;padding:1.2rem;cursor:pointer;transition:all 0.2s;position:relative}
+.lesson-card:hover{border-color:#4f46e5;transform:translateY(-2px);box-shadow:0 4px 12px rgba(79,70,229,0.15)}
+.lesson-card.completed{border-color:#10b981;background:#f0fdf4}
+.lesson-card .card-icon{font-size:36px;margin-bottom:10px;display:block}
+.lesson-card h3{font-size:16px;font-weight:500;color:#1a1a1a;margin-bottom:5px}
+.lesson-card p{font-size:13px;color:#666;line-height:1.5}
+.badge{position:absolute;top:10px;right:10px;font-size:18px}
+.lesson-view{background:white;border:1px solid #e0e0e0;border-radius:16px;overflow:hidden}
+.lesson-header{padding:1rem 1.4rem;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;gap:12px}
+.back-btn{background:none;border:1px solid #ddd;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px;color:#666}
+.back-btn:hover{background:#f5f5f5}
+.lesson-header h2{font-size:19px;font-weight:500;flex:1}
+.step-counter{font-size:14px;color:#888}
+.lesson-content{padding:1.8rem}
+.step-title{font-size:20px;font-weight:500;margin-bottom:10px}
+.step-desc{font-size:15px;color:#555;line-height:1.75;margin-bottom:1.4rem}
+.demo-area{background:#f5f5f5;border:2px dashed #ccc;border-radius:12px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:1.4rem;position:relative;padding:1.2rem}
+.demo-feedback{margin-top:14px;font-size:15px;font-weight:500;min-height:22px;color:#4f46e5}
+.tip-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;margin-bottom:1.4rem;font-size:14px;color:#92400e;line-height:1.65}
+.nav-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:1rem}
+.btn{padding:11px 22px;border-radius:9px;font-size:15px;cursor:pointer;font-weight:500;transition:all 0.15s}
+.btn-primary{background:#4f46e5;color:white;border:none}
+.btn-primary:hover{background:#4338ca}
+.btn-secondary{background:white;border:1px solid #ccc;color:#555}
+.btn-secondary:hover{background:#f5f5f5}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.quiz-opt{padding:12px;border:1.5px solid #ddd;border-radius:9px;cursor:pointer;font-size:14px;text-align:center;transition:all 0.2s;color:#333}
+.quiz-opt:hover{border-color:#4f46e5;background:#eef2ff}
+.quiz-opt.correct{border-color:#10b981;background:#f0fdf4;color:#065f46}
+.quiz-opt.wrong{border-color:#ef4444;background:#fef2f2;color:#991b1b}
+.file-explorer{background:white;border:1px solid #ccc;border-radius:8px;overflow:hidden;font-size:13px;color:#333;margin:8px 0}
+.fe-titlebar{background:#f0f0f0;padding:6px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #ddd}
+.fe-dot{width:11px;height:11px;border-radius:50%}
+.fe-toolbar{background:#fafafa;padding:5px 10px;border-bottom:1px solid #e0e0e0;display:flex;gap:8px;align-items:center}
+.fe-toolbar button{padding:4px 10px;font-size:12px;border:1px solid #ccc;background:white;border-radius:3px;cursor:pointer}
+.fe-body{display:flex}
+.fe-sidebar{width:110px;background:#f5f5f5;border-right:1px solid #e0e0e0;padding:8px}
+.fe-sidebar div{padding:4px 7px;border-radius:3px;cursor:pointer;font-size:12px}
+.fe-sidebar div.active{background:#cde6ff}
+.fe-main{flex:1;padding:10px;min-height:120px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;position:relative}
+.fe-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:4px;cursor:default;width:64px}
+.fe-item:hover{background:#e5f3ff}
+.fe-item.selected{background:#cde6ff;outline:1px solid #aaa}
+.fe-item span:first-child{font-size:28px}
+.fe-item span:last-child{font-size:10px;text-align:center;word-break:break-all}
+.ctx-menu{position:fixed;background:white;border:1px solid #ccc;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,0.18);min-width:180px;padding:4px 0;z-index:9999;display:none}
+.ctx-menu.show{display:block}
+.ctx-item{padding:7px 14px;font-size:13px;cursor:pointer;color:#222;display:flex;align-items:center;gap:8px}
+.ctx-item:hover{background:#e5f3ff}
+.ctx-sep{height:1px;background:#e0e0e0;margin:3px 0}
+.highlight-box{border:2px solid #4f46e5;border-radius:8px;padding:10px;margin:4px 0 12px;font-size:14px;background:#eef2ff}
+.kbd{display:inline-block;background:#f0f0f0;border:1px solid #ccc;border-bottom:2px solid #999;border-radius:4px;padding:2px 8px;font-size:13px;font-family:monospace;color:#333;margin:0 2px}
+.windows-desktop{background:#1e3a5f;min-height:160px;border-radius:6px 6px 0 0;display:flex;flex-wrap:wrap;padding:14px;gap:18px;align-content:flex-start;position:relative}
+.windows-taskbar{background:#1a1a1a;height:44px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border-radius:0 0 6px 6px}
+.desktop-icon{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:7px;border-radius:4px;transition:background 0.1s;width:68px}
+.desktop-icon:hover{background:rgba(255,255,255,0.15)}
+.desktop-icon span:first-child{font-size:30px}
+.desktop-icon span:last-child{font-size:11px;color:white;text-align:center}
+.drag-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:0.85;font-size:40px;transform:translate(-50%,-50%);display:none}
+</style>
+</head>
+<body>
+
+<div class="drag-ghost" id="global-ghost">📄</div>
+<div class="ctx-menu" id="gctx"></div>
+
+<div class="app">
+<div class="header">
+  <h1>🖥️ Μαθαίνω τον Υπολογιστή</h1>
+  <p>Διαδραστικά μαθήματα για τα Windows</p>
+</div>
+<div class="level-tabs">
+  <div class="level-tab active" id="tab-c" onclick="switchLevel('C')">
+    <span class="emoji">🖱️</span>Γ΄–Δ΄ Δημοτικού
+    <div style="font-size:12px;margin-top:3px;opacity:0.8">Ποντίκι & βασικές κινήσεις</div>
+  </div>
+  <div class="level-tab" id="tab-e" onclick="switchLevel('E')">
+    <span class="emoji">📁</span>Ε΄–ΣΤ΄ Δημοτικού
+    <div style="font-size:12px;margin-top:3px;opacity:0.8">Αρχεία & φάκελοι</div>
+  </div>
+</div>
+<div id="main-content"></div>
+</div>
+
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+const gctx=document.getElementById('gctx');
+function showCtx(x,y,items){
+  gctx.innerHTML=items.map(it=>{
+    if(it==='sep')return'<div class="ctx-sep"></div>';
+    return`<div class="ctx-item ${it.disabled?'disabled':''}" onmousedown="${it.disabled?'':it.fn}">${it.icon||''} ${it.label}</div>`;
+  }).join('');
+  gctx.style.left=Math.min(x,window.innerWidth-200)+'px';
+  gctx.style.top=Math.min(y,window.innerHeight-300)+'px';
+  gctx.classList.add('show');
+}
+function hideCtx(){gctx.classList.remove('show');}
+document.addEventListener('mousedown',e=>{if(!gctx.contains(e.target))hideCtx();});
+
+const ghost=document.getElementById('global-ghost');
+let gDrag={active:false};
+document.addEventListener('mousemove',e=>{
+  if(!gDrag.active)return;
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  if(gDrag.onMove)gDrag.onMove(e);
+});
+document.addEventListener('mouseup',e=>{
+  if(!gDrag.active)return;
+  ghost.style.display='none';gDrag.active=false;
+  if(gDrag.onDrop)gDrag.onDrop(e);
+  gDrag={active:false};
+});
+document.addEventListener('mouseleave',()=>{
+  if(!gDrag.active)return;
+  ghost.style.display='none';gDrag.active=false;
+  if(gDrag.onCancel)gDrag.onCancel();
+  gDrag={active:false};
+});
+
+const levels={
+  C:{name:"Γ΄–Δ΄",lessons:[
+    {id:"single",icon:"👆",title:"Απλό κλικ",desc:"Επιλέγει",steps:[
+      {title:"Τι είναι το απλό κλικ;",desc:"Πατάμε <strong>μία φορά</strong> το αριστερό κουμπί για να <strong>επιλέξουμε</strong> κάτι.",tip:"💡 Σκέψου το σαν να «αγγίζεις» κάτι!",demo:"single_intro"},
+      {title:"Δοκίμασε!",desc:"Κάνε κλικ στα εικονίδια και δες ότι <strong>επιλέγονται</strong>.",tip:"💡 Μπλε = επιλεγμένο!",demo:"single_practice"},
+      {title:"Κλικ σε κουμπιά",desc:"Τα κουμπιά χρειάζονται <strong>ένα μόνο κλικ</strong>.",tip:"💡 Πάντα ένα κλικ!",demo:"button_click"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_single"}
+    ]},
+    {id:"double",icon:"✌️",title:"Διπλό κλικ",desc:"Ανοίγει προγράμματα",steps:[
+      {title:"Τι είναι το διπλό κλικ;",desc:"<strong>Δύο κλικ γρήγορα</strong> — ανοίγουμε αρχεία και φακέλους!",tip:"💡 Ένα κλικ=επιλογή, δύο κλικ=άνοιγμα!",demo:"double_intro"},
+      {title:"Άνοιξε τον φάκελο!",desc:"Κάνε <strong>διπλό κλικ</strong> στον φάκελο.",tip:"💡 Πρέπει να είναι γρήγορα!",demo:"double_folder"},
+      {title:"Σύγκριση",desc:"Δοκίμασε ένα κλικ και διπλό κλικ.",tip:"",demo:"compare_clicks"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_double"}
+    ]},
+    {id:"right",icon:"🖱️",title:"Δεξί κλικ",desc:"Μενού επιλογών",steps:[
+      {title:"Τι είναι το δεξί κλικ;",desc:"Το <strong>δεξί κουμπί</strong> ανοίγει μενού με επιλογές!",tip:"💡 «Τι μπορώ να κάνω εδώ;»",demo:"right_intro"},
+      {title:"Δεξί κλικ στην επιφάνεια εργασίας",desc:"Κάνε <strong>δεξί κλικ</strong> σε κενό σημείο.",tip:"💡 Κλικ έξω για κλείσιμο.",demo:"right_desktop"},
+      {title:"Δεξί κλικ σε εικονίδιο",desc:"Δεξί κλικ σε εικονίδιο για επιλογές.",tip:"💡 Κάθε αντικείμενο έχει διαφορετικές επιλογές!",demo:"right_icon"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_right"}
+    ]},
+    {id:"drag",icon:"↔️",title:"Σύρσιμο",desc:"Μετακινεί αντικείμενα",steps:[
+      {title:"Τι είναι το σύρσιμο;",desc:"Κράτα πατημένο το αριστερό κουμπί και σύρε. Άσε το κουμπί για να σταματήσεις.",tip:"💡 Πάτα → Κράτα → Σύρε → Άσε!",demo:"drag_intro"},
+      {title:"Σύρε το αρχείο!",desc:"<strong>Κράτα πατημένο</strong> και σύρε. Αν αφήσεις, σταματάει!",tip:"💡 Ακριβώς όπως στα Windows!",demo:"drag_practice"},
+      {title:"Σύρε στον φάκελο!",desc:"Σύρε το αρχείο <strong>μέσα στον φάκελο</strong>.",tip:"💡 Ο φάκελος γίνεται πράσινος όταν είσαι από πάνω!",demo:"drag_folder"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_drag"}
+    ]},
+    {id:"scroll",icon:"🔄",title:"Κύλιση",desc:"Πάνω-κάτω στη σελίδα",steps:[
+      {title:"Τι είναι η κύλιση;",desc:"Ο <strong>τροχός</strong> ανάμεσα στα δύο κουμπιά μας επιτρέπει να κυλάμε τη σελίδα.",tip:"💡 Πάνω=πηγαίνεις πάνω, Κάτω=πηγαίνεις κάτω!",demo:"scroll_intro"},
+      {title:"Κύλιση σε σελίδα",desc:"Χρησιμοποίησε τον τροχό!",tip:"💡 Και τα βέλη ↑↓ δουλεύουν!",demo:"scroll_practice"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_scroll"}
+    ]}
+  ]},
+  E:{name:"Ε΄–ΣΤ΄",lessons:[
+    {id:"copy_paste",icon:"📋",title:"Αντιγραφή & Επικόλληση",desc:"Δεξί κλικ → Αντιγραφή / Επικόλληση",steps:[
+      {title:"Τι είναι η αντιγραφή;",desc:"Η <strong>αντιγραφή</strong> κρατάει αντίγραφο στο clipboard. Το πρωτότυπο <strong>παραμένει</strong>!",tip:"💡 Μπορείς και με Ctrl+C — αλλά το δεξί κλικ είναι πιο εύκολο!",demo:"copy_intro"},
+      {title:"Τι είναι η επικόλληση;",desc:"Η <strong>επικόλληση</strong> τοποθετεί αυτό που αντέγραψες. Μπορείς να επικολλήσεις <strong>πολλές φορές</strong>!",tip:"💡 Το clipboard δεν «αδειάζει»!",demo:"paste_intro"},
+      {title:"Δεξί κλικ → Αντιγραφή",desc:"Κάνε <strong>δεξί κλικ</strong> στο αρχείο και επίλεξε <strong>«Αντιγραφή»</strong>.",tip:"💡 Το αρχείο «σημαδεύεται» — είναι στο clipboard!",demo:"copy_rightclick"},
+      {title:"Δεξί κλικ → Επικόλληση",desc:"Κάνε <strong>δεξί κλικ</strong> σε κενό σημείο και επίλεξε <strong>«Επικόλληση»</strong>.",tip:"💡 Το αρχείο εμφανίζεται και στις δύο θέσεις!",demo:"paste_rightclick"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_copypaste"}
+    ]},
+    {id:"cut_paste",icon:"✂️",title:"Αποκοπή & Επικόλληση",desc:"Δεξί κλικ → Αποκοπή",steps:[
+      {title:"Αντιγραφή vs Αποκοπή",desc:"<strong>Αντιγραφή:</strong> Πρωτότυπο παραμένει + αντίγραφο.<br><br><strong>Αποκοπή:</strong> Πρωτότυπο <strong>φεύγει</strong> — μετακίνηση!",tip:"💡 Αποκοπή = ψαλίδι!",demo:"cut_compare"},
+      {title:"Δεξί κλικ → Αποκοπή → Επικόλληση",desc:"Δεξί κλικ → <strong>«Αποκοπή»</strong>, μετά δεξί κλικ στον φάκελο → <strong>«Επικόλληση»</strong>.",tip:"💡 Μετά την αποκοπή το αρχείο γίνεται ημιδιαφανές!",demo:"cut_rightclick"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_cut"}
+    ]},
+    {id:"new_folder",icon:"📁",title:"Δημιουργία φακέλου",desc:"Οργάνωση αρχείων",steps:[
+      {title:"Γιατί φάκελοι;",desc:"Οι φάκελοι οργανώνουν τα αρχεία μας — σαν συρτάρια γραφείου!",tip:"💡 Δίνε περιγραφικά ονόματα!",demo:"folder_why"},
+      {title:"Πώς φτιάχνω φάκελο;",desc:"<strong>Δεξί κλικ</strong> σε κενό σημείο → <strong>«Νέος φάκελος»</strong> ή Ctrl+Shift+N",tip:"💡 Αμέσως πληκτρολόγησε το όνομα!",demo:"folder_create"},
+      {title:"Μετονομασία",desc:"Δεξί κλικ → Μετονομασία, ή F2.",tip:"💡 Enter=αποδοχή, Escape=ακύρωση.",demo:"folder_rename"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_folder"}
+    ]},
+    {id:"delete_restore",icon:"🗑️",title:"Διαγραφή & Κάδος",desc:"Delete και ανάκτηση",steps:[
+      {title:"Διαγραφή αρχείου",desc:"Επίλεξε → <strong>Delete</strong>. Πηγαίνει στον Κάδο!",tip:"💡 ΔΕΝ χάνεται — μπορείς να το πάρεις πίσω!",demo:"delete_file"},
+      {title:"Ο Κάδος Ανακύκλωσης",desc:"Άνοιξε → Δεξί κλικ → Επαναφορά.",tip:"💡 Shift+Delete = οριστική διαγραφή!",demo:"recycle_bin"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_delete"}
+    ]},
+    {id:"select_all",icon:"☑️",title:"Επιλογή αρχείων",desc:"Ctrl+A, Shift, Ctrl+κλικ",steps:[
+      {title:"Πολλαπλή επιλογή",desc:"<strong>Ctrl+A</strong>: Όλα &nbsp;|&nbsp; <strong>Ctrl+κλικ</strong>: Μεμονωμένα &nbsp;|&nbsp; <strong>Shift+κλικ</strong>: Εύρος",tip:"💡 Επίλεξε πολλά ταυτόχρονα!",demo:"select_multi"},
+      {title:"Πρακτική άσκηση",desc:"Δοκίμασε και τους τρεις τρόπους!",tip:"",demo:"select_practice"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_select"}
+    ]},
+    {id:"undo_redo",icon:"↩️",title:"Αναίρεση & Επανάληψη",desc:"Ctrl+Z και Ctrl+Y",steps:[
+      {title:"Ctrl+Z — το «μαγικό» κουμπί!",desc:"Αναιρεί την τελευταία ενέργεια!",tip:"💡 Ctrl+Z = «Ούπς!»",demo:"undo_intro"},
+      {title:"Ctrl+Y — Επανάληψη",desc:"Το αντίθετο — επαναφέρεις αυτό που αναίρεσες.",tip:"",demo:"redo_intro"},
+      {title:"Τεστ!",desc:"",tip:"",demo:"quiz_undo"}
+    ]}
+  ]}
+};
+
+let currentLevel='C',currentLesson=null,currentStep=0;
+let completedLessons={C:{},E:{}};
+
+function switchLevel(l){
+  currentLevel=l;currentLesson=null;
+  document.getElementById('tab-c').className='level-tab'+(l==='C'?' active':'');
+  document.getElementById('tab-e').className='level-tab'+(l==='E'?' active':'');
+  render();
+}
+function render(){
+  const mc=document.getElementById('main-content');
+  currentLesson?renderLesson(mc):renderGrid(mc);
+}
+function renderGrid(mc){
+  const lv=levels[currentLevel];
+  const done=Object.keys(completedLessons[currentLevel]).length;
+  const total=lv.lessons.length;
+  mc.innerHTML=`<div class="progress-text"><span>Πρόοδος</span><span>${done}/${total} μαθήματα</span></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(done/total*100)}%"></div></div>
+  <div class="lesson-grid">${lv.lessons.map(l=>`
+    <div class="lesson-card ${completedLessons[currentLevel][l.id]?'completed':''}" onclick="openLesson('${l.id}')">
+      <span class="card-icon">${l.icon}</span>
+      <div class="badge">${completedLessons[currentLevel][l.id]?'✅':''}</div>
+      <h3>${l.title}</h3><p>${l.desc}</p>
+    </div>`).join('')}</div>`;
+}
+function openLesson(id){currentLesson=id;currentStep=0;render();}
+function renderLesson(mc){
+  const lesson=levels[currentLevel].lessons.find(l=>l.id===currentLesson);
+  const step=lesson.steps[currentStep];
+  const total=lesson.steps.length;
+  mc.innerHTML=`<div class="lesson-view">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="currentLesson=null;render()">← Πίσω</button>
+      <h2>${lesson.icon} ${lesson.title}</h2>
+      <span class="step-counter">Βήμα ${currentStep+1}/${total}</span>
+    </div>
+    <div class="lesson-content">
+      <div class="step-title">${step.title}</div>
+      ${step.desc?`<div class="step-desc">${step.desc}</div>`:''}
+      <div id="demo-slot"></div>
+      ${step.tip?`<div class="tip-box"><strong>Συμβουλή:</strong> ${step.tip}</div>`:''}
+      <div class="nav-btns">
+        ${currentStep>0?`<button class="btn btn-secondary" onclick="goStep(-1)">← Πίσω</button>`:''}
+        ${currentStep<total-1
+          ?`<button class="btn btn-primary" onclick="goStep(1)">Επόμενο →</button>`
+          :`<button class="btn btn-primary" onclick="finishLesson()">Ολοκλήρωση ✓</button>`}
+      </div>
+    </div>
+  </div>`;
+  renderDemo(step.demo);
+}
+function goStep(d){currentStep+=d;render();}
+function finishLesson(){completedLessons[currentLevel][currentLesson]=true;currentLesson=null;render();}
+
+function renderDemo(id){
+  const slot=document.getElementById('demo-slot');
+  if(!slot)return;
+  const map={
+    single_intro:()=>demoMouseIntro('👆','Αριστερό κουμπί','Ένα κλικ = Επιλογή'),
+    single_practice:demoDesktopClick,button_click:demoButtonClick,
+    quiz_single:()=>demoQuiz([{q:'Τι κάνει το απλό κλικ;',opts:['Ανοίγει αρχεία','Επιλέγει αντικείμενα','Εμφανίζει μενού','Μετακινεί'],correct:1},{q:'Ποιο κουμπί;',opts:['Δεξί','Τροχός','Αριστερό','Κανένα'],correct:2}]),
+    double_intro:()=>demoMouseIntro('✌️','Διπλό κλικ','Δύο γρήγορα = Άνοιγμα'),
+    double_folder:demoDoubleClick,compare_clicks:demoCompareClicks,
+    quiz_double:()=>demoQuiz([{q:'Πότε διπλό κλικ;',opts:['Επιλογή','Άνοιγμα','Μενού','Κύλιση'],correct:1},{q:'Ένα κλικ σε εικονίδιο;',opts:['Άνοιγμα','Διαγραφή','Επιλογή','Μετακίνηση'],correct:2}]),
+    right_intro:()=>demoMouseIntro('🖱️','Δεξί κουμπί','Δεξί κλικ = Μενού'),
+    right_desktop:demoRightClickDesktop,right_icon:demoRightClickIcon,
+    quiz_right:()=>demoQuiz([{q:'Τι εμφανίζει το δεξί κλικ;',opts:['Νέο παράθυρο','Μενού επιλογών','Διαγραφή','Τίποτα'],correct:1},{q:'Ποιο κουμπί;',opts:['Αριστερό','Τροχό','Δεξί','Οποιοδήποτε'],correct:2}]),
+    drag_intro:demoDragIntro,drag_practice:demoDragPractice,drag_folder:demoDragFolder,
+    quiz_drag:()=>demoQuiz([{q:'Τι είναι το σύρσιμο;',opts:['Διπλό κλικ','Κράτημα+μετακίνηση','Δεξί κλικ','Delete'],correct:1},{q:'Πότε σταματάει;',opts:['3 δευτ.','Αυτόματα','Αφήσεις κουμπί','Escape'],correct:2}]),
+    scroll_intro:demoScrollIntro,scroll_practice:demoScroll,
+    quiz_scroll:()=>demoQuiz([{q:'Με τι κύλιση;',opts:['Αριστερό','Δεξί','Τροχό','Ctrl'],correct:2},{q:'Τροχός κάτω;',opts:['Πάνω','Κάτω','Αριστερά','Δεξιά'],correct:1}]),
+    copy_intro:demoCopyIntro,paste_intro:demoPasteIntro,
+    copy_rightclick:demoCopyRightClick,paste_rightclick:demoPasteRightClick,
+    quiz_copypaste:()=>demoQuiz([{q:'Μετά αντιγραφή, το πρωτότυπο;',opts:['Διαγράφεται','Παραμένει','Μετακινείται','Μετονομάζεται'],correct:1},{q:'Μπορώ να επικολλήσω πολλές φορές;',opts:['Όχι','Ναι!','Μόνο δύο','Εξαρτάται'],correct:1}]),
+    cut_compare:demoCutCompare,cut_rightclick:demoCutRightClick,
+    quiz_cut:()=>demoQuiz([{q:'Διαφορά αντιγραφής/αποκοπής;',opts:['Καμία','Αποκοπή αφαιρεί πρωτότυπο','Αντιγραφή αργή','Ctrl+X=αντιγραφή'],correct:1},{q:'Μετά αποκοπή, αρχείο;',opts:['Διαγράφεται','Ημιδιαφανές','Αντιγράφεται','Μετονομάζεται'],correct:1}]),
+    folder_why:demoFolderWhy,folder_create:demoFolderCreate,folder_rename:demoFolderRename,
+    quiz_folder:()=>demoQuiz([{q:'Νέος φάκελος με δεξί κλικ;',opts:['Δεξί→Άνοιγμα','Δεξί→Νέος φάκελος','Δεξί→Διαγραφή','Δεξί→Αντιγραφή'],correct:1},{q:'Ctrl+Shift+N κάνει;',opts:['Αποθήκευση','Νέο αρχείο','Νέο φάκελο','Αναζήτηση'],correct:2}]),
+    delete_file:demoDelete,recycle_bin:demoRecycleBin,
+    quiz_delete:()=>demoQuiz([{q:'Delete στέλνει;',opts:['Χάνεται','Κάδος','Desktop','Έγγραφα'],correct:1},{q:'Shift+Delete;',opts:['Κανονική','Αντιγραφή','Οριστική','Ακύρωση'],correct:2}]),
+    select_multi:demoSelectMulti,select_practice:demoSelectPractice,
+    quiz_select:()=>demoQuiz([{q:'Ctrl+A επιλέγει;',opts:['Ένα','Κανένα','Όλα','Τελευταίο'],correct:2},{q:'Μεμονωμένα κρατάμε;',opts:['Shift','Alt','Ctrl','Tab'],correct:2}]),
+    undo_intro:()=>demoKeyCombo('Ctrl','Z','Αναίρεση','Η τελευταία ενέργεια αναιρείται!','#ef4444'),
+    redo_intro:()=>demoKeyCombo('Ctrl','Y','Επανάληψη','Επαναφέρεις αυτό που αναίρεσες!','#f59e0b'),
+    quiz_undo:()=>demoQuiz([{q:'Ctrl+Z;',opts:['Επανάληψη','Αντιγραφή','Αναίρεση','Αποκοπή'],correct:2},{q:'Ctrl+Y;',opts:['Αναίρεση','Αντιγραφή','Αποκοπή','Επανάληψη'],correct:3}])
+  };
+  if(map[id])map[id]();else slot.innerHTML='';
+}
+
+function demoMouseIntro(icon,label,desc){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="flex-direction:row;gap:2.5rem;justify-content:center;min-height:150px">
+    <div style="text-align:center"><div style="font-size:64px;margin-bottom:10px">${icon}</div>
+    <div style="font-weight:500;font-size:16px">${label}</div>
+    <div style="font-size:14px;color:#666;margin-top:5px">${desc}</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+      ${[['L','#4f46e5','Αριστερό'],['⟳','#888','Τροχός'],['R','#dc2626','Δεξί']].map(([k,c,n])=>`
+      <div style="display:flex;align-items:center;gap:10px;font-size:14px">
+        <div style="width:44px;height:30px;border:2px solid ${c};border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:${c}">${k}</div>
+        <span>${n}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+function demoDesktopClick(){
+  const slot=document.getElementById('demo-slot');
+  const items=[{icon:'📄',name:'Εγγρ.txt'},{icon:'📁',name:'Εικόνες'},{icon:'🎮',name:'Παιχνίδι'},{icon:'🌐',name:'Internet'}];
+  let sel=-1,clicks=0;
+  const r=()=>{
+    slot.innerHTML=`<div style="font-size:13px;color:#888;margin-bottom:8px;text-align:center">Κάνε κλικ στα εικονίδια</div>
+    <div style="background:#0078d4;border-radius:8px;padding:8px">
+      <div class="windows-desktop">${items.map((it,i)=>`
+        <div class="desktop-icon" onmousedown="window._dc(${i})" style="${sel===i?'background:rgba(79,70,229,0.5)':''}">
+          <span>${it.icon}</span><span>${it.name}</span></div>`).join('')}</div>
+      <div class="windows-taskbar"><span style="color:#aaa;font-size:12px">12:30</span></div></div>
+    <div class="demo-feedback">${clicks>0?`✅ Επέλεξες: ${items[sel].icon} ${items[sel].name}`:'Κάνε κλικ!'}</div>`;
+  };
+  window._dc=(i)=>{sel=i;clicks++;r();};r();
+}
+function demoButtonClick(){
+  const slot=document.getElementById('demo-slot');let ans=null;
+  const show=()=>{slot.innerHTML=`<div class="demo-area" style="min-height:160px">
+    <div style="font-size:16px;margin-bottom:18px;font-weight:500">Θέλεις να αποθηκεύσεις;</div>
+    <div style="display:flex;gap:14px">
+      <button class="btn btn-primary" onmousedown="window._ba('Ναι')">Ναι</button>
+      <button class="btn btn-secondary" onmousedown="window._ba('Όχι')">Όχι</button>
+      <button class="btn btn-secondary" onmousedown="window._ba('Ακύρωση')">Ακύρωση</button></div>
+    ${ans?`<div class="demo-feedback" style="margin-top:14px">✅ Πάτησες «${ans}»!</div>`:''}</div>`;};
+  window._ba=(a)=>{ans=a;show();};show();
+}
+function demoDoubleClick(){
+  const slot=document.getElementById('demo-slot');let last=0,opened=false;
+  slot.innerHTML=`<div class="demo-area" id="dbl" style="min-height:170px;flex-direction:column;cursor:pointer">
+    <div style="font-size:13px;color:#888;margin-bottom:14px">Κάνε ΔΙΠΛΟ κλικ στον φάκελο</div>
+    <div style="font-size:64px" id="dbl-icon">📁</div>
+    <div style="font-size:14px;margin-top:10px">Φάκελος Εγγράφων</div>
+    <div class="demo-feedback" id="dbl-fb">Δοκίμασε διπλό κλικ!</div></div>`;
+  document.getElementById('dbl').addEventListener('mousedown',()=>{
+    const now=Date.now();
+    if(now-last<500&&!opened){opened=true;document.getElementById('dbl-icon').textContent='📂';document.getElementById('dbl-fb').textContent='🎉 Μπράβο! Άνοιξε!';}
+    else if(!opened)document.getElementById('dbl-fb').textContent='👆 Πιο γρήγορα!';
+    last=now;});
+}
+function demoCompareClicks(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="demo-area" style="min-height:140px;cursor:pointer" id="cc1">
+      <div style="font-size:44px" id="cc1i">📄</div><div style="font-size:14px;margin-top:10px;font-weight:500">Ένα κλικ</div>
+      <div class="demo-feedback" id="cc1f" style="font-size:13px">Δοκίμασε!</div></div>
+    <div class="demo-area" style="min-height:140px;cursor:pointer" id="cc2">
+      <div style="font-size:44px" id="cc2i">📄</div><div style="font-size:14px;margin-top:10px;font-weight:500">Διπλό κλικ</div>
+      <div class="demo-feedback" id="cc2f" style="font-size:13px">Δοκίμασε!</div></div></div>`;
+  let last2=0;
+  document.getElementById('cc1').addEventListener('mousedown',()=>{document.getElementById('cc1i').style.outline='2px solid #4f46e5';document.getElementById('cc1f').textContent='✓ Επιλέχτηκε!';});
+  document.getElementById('cc2').addEventListener('mousedown',()=>{const now=Date.now();if(now-last2<500){document.getElementById('cc2i').textContent='📂';document.getElementById('cc2f').textContent='✓ Άνοιξε!';}else document.getElementById('cc2f').textContent='Πιο γρήγορα!';last2=now;});
+}
+function demoRightClickDesktop(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="background:#0078d4;border-radius:8px;padding:8px">
+    <div class="windows-desktop" id="rcd" style="min-height:180px;cursor:context-menu">
+      <div style="color:rgba(255,255,255,0.5);font-size:14px;width:100%;text-align:center;padding-top:55px">Κάνε δεξί κλικ εδώ</div></div>
+    <div class="windows-taskbar"></div></div>
+  <div class="demo-feedback" id="rcd-fb">Κάνε δεξί κλικ!</div>`;
+  document.getElementById('rcd').addEventListener('mousedown',e=>{
+    if(e.button===2){showCtx(e.clientX,e.clientY,[{label:'🔄 Ανανέωση',fn:''},'sep',{label:'📁 Νέος φάκελος',fn:''},{label:'📄 Νέο αρχείο',fn:''},'sep',{label:'🎨 Εξατομίκευση',fn:''},{label:'⚙️ Ιδιότητες',fn:''}]);document.getElementById('rcd-fb').textContent='✅ Εμφανίστηκε το μενού!';}
+    else{hideCtx();document.getElementById('rcd-fb').textContent='Κλικ έξω — έκλεισε!';}});
+}
+function demoRightClickIcon(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="background:#0078d4;border-radius:8px;padding:8px">
+    <div class="windows-desktop" id="rci" style="min-height:180px">
+      <div class="desktop-icon" id="rci-icon"><span>📄</span><span>Αρχείο.txt</span></div></div>
+    <div class="windows-taskbar"></div></div>
+  <div class="demo-feedback" id="rci-fb">Δεξί κλικ στο εικονίδιο!</div>`;
+  document.getElementById('rci-icon').addEventListener('mousedown',e=>{if(e.button===2){e.stopPropagation();showCtx(e.clientX,e.clientY,[{label:'📂 Άνοιγμα',fn:''},{label:'✏️ Επεξεργασία',fn:''},'sep',{label:'📋 Αντιγραφή',fn:''},{label:'✂️ Αποκοπή',fn:''},'sep',{label:'🏷️ Μετονομασία',fn:''},{label:'🗑️ Διαγραφή',fn:''},'sep',{label:'ℹ️ Ιδιότητες',fn:''}]);document.getElementById('rci-fb').textContent='✅ Βλέπεις τις επιλογές!';}});
+  document.getElementById('rci').addEventListener('mousedown',e=>{if(e.button!==2)hideCtx();});
+}
+function demoDragIntro(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="min-height:140px;flex-direction:row;gap:2rem;flex-wrap:wrap;justify-content:center">
+    ${[['👆','1. Πάτα'],['🤜','2. Κράτα'],['↔️','3. Σύρε'],['✋','4. Άσε']].map(([ic,lb])=>`
+    <div style="text-align:center;flex:1;min-width:65px"><div style="font-size:34px">${ic}</div>
+    <div style="font-size:13px;margin-top:7px;font-weight:500">${lb}</div></div>`).join('')}
+  </div>
+  <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;font-size:14px;color:#856404;margin-top:10px">
+    ⚠️ <strong>Αν αφήσεις το κουμπί, σταματάει — ακριβώς όπως στα Windows!</strong></div>`;
+}
+function demoDragPractice(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="font-size:13px;color:#888;text-align:center;margin-bottom:8px">Κράτα πατημένο το 📄 και σύρε</div>
+  <div id="da" style="background:#f5f5f5;border:2px dashed #ccc;border-radius:12px;height:220px;position:relative;overflow:hidden">
+    <div id="df" style="position:absolute;left:30px;top:80px;font-size:44px;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <span>📄</span><span style="font-size:11px;color:#888">Αρχείο.txt</span></div>
+    <div style="position:absolute;bottom:8px;right:10px;font-size:12px;color:#aaa">Ζώνη σύρσιμου</div></div>
+  <div class="demo-feedback" id="dfb">Κράτα πατημένο και σύρε!</div>`;
+  const arena=document.getElementById('da'),file=document.getElementById('df'),fb=document.getElementById('dfb');
+  let dragging=false,moved=false,sl,st,sx,sy;
+  file.addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();dragging=true;file.style.cursor='grabbing';sl=parseInt(file.style.left)||30;st=parseInt(file.style.top)||80;sx=e.clientX;sy=e.clientY;ghost.textContent='📄';ghost.style.display='block';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';fb.textContent='↔️ Σύρεις...';});
+  document.addEventListener('mousemove',function(e){if(!dragging)return;const ar=arena.getBoundingClientRect();file.style.left=Math.max(0,Math.min(sl+(e.clientX-sx),ar.width-60))+'px';file.style.top=Math.max(0,Math.min(st+(e.clientY-sy),ar.height-60))+'px';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';moved=true;});
+  document.addEventListener('mouseup',function(){if(!dragging)return;dragging=false;ghost.style.display='none';file.style.cursor='grab';if(moved){fb.textContent='✅ Μπράβο! Άφησες και σταμάτησε!';moved=false;}});
+}
+function demoDragFolder(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="font-size:13px;color:#888;text-align:center;margin-bottom:8px">Σύρε το 📄 μέσα στο 📁</div>
+  <div id="dtfa" style="background:#1e3a5f;border-radius:10px;height:220px;position:relative;overflow:hidden;padding:14px">
+    <div id="dtff" style="position:absolute;left:22px;top:75px;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <span style="font-size:40px">📄</span><span style="font-size:11px;color:white">Εργασία.docx</span></div>
+    <div id="dtfd" style="position:absolute;right:28px;top:65px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:8px;border:2px dashed transparent;transition:all .15s">
+      <span style="font-size:56px" id="dtfdi">📁</span><span style="font-size:11px;color:white">Μαθήματα</span></div></div>
+  <div class="demo-feedback" id="dtffb">Κράτα πατημένο και σύρε στον φάκελο!</div>`;
+  const arena=document.getElementById('dtfa'),file=document.getElementById('dtff'),folder=document.getElementById('dtfd'),ficon=document.getElementById('dtfdi'),fb=document.getElementById('dtffb');
+  let dragging=false,done=false,fl,ft,sx,sy;
+  file.addEventListener('mousedown',e=>{if(e.button!==0||done)return;e.preventDefault();dragging=true;file.style.cursor='grabbing';fl=parseInt(file.style.left)||22;ft=parseInt(file.style.top)||75;sx=e.clientX;sy=e.clientY;ghost.textContent='📄';ghost.style.display='block';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';fb.textContent='↔️ Σύρε στον φάκελο!';});
+  document.addEventListener('mousemove',function(e){if(!dragging)return;const ar=arena.getBoundingClientRect();file.style.left=Math.max(0,Math.min(fl+(e.clientX-sx),ar.width-50))+'px';file.style.top=Math.max(0,Math.min(ft+(e.clientY-sy),ar.height-60))+'px';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const fr=folder.getBoundingClientRect(),fi=file.getBoundingClientRect();const over=fi.right>fr.left&&fi.left<fr.right&&fi.bottom>fr.top&&fi.top<fr.bottom;folder.style.borderColor=over?'#4ade80':'transparent';folder.style.background=over?'rgba(74,222,128,0.15)':'transparent';ficon.textContent=over?'📂':'📁';});
+  document.addEventListener('mouseup',function(){if(!dragging)return;dragging=false;ghost.style.display='none';file.style.cursor='grab';const fr=folder.getBoundingClientRect(),fi=file.getBoundingClientRect();if(fi.right>fr.left&&fi.left<fr.right&&fi.bottom>fr.top&&fi.top<fr.bottom&&!done){done=true;file.style.opacity='0';ficon.textContent='📂';folder.style.borderColor='transparent';folder.style.background='transparent';fb.textContent='🎉 Τέλεια! Μπήκε στον φάκελο!';}else if(!done){folder.style.borderColor='transparent';folder.style.background='transparent';ficon.textContent='📁';fb.textContent='Δεν έφτασες — δοκίμασε ξανά!';}});
+}
+function demoScrollIntro(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="min-height:130px;flex-direction:row;gap:28px;justify-content:center">
+    <div style="text-align:center"><div style="font-size:52px">🖱️</div><div style="font-size:13px;margin-top:8px;color:#666">Ο τροχός</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px;justify-content:center">
+      <div style="font-size:14px">⬆️ Τροχός πάνω → Σελίδα πάνω</div>
+      <div style="font-size:14px">⬇️ Τροχός κάτω → Σελίδα κάτω</div></div></div>`;
+}
+function demoScroll(){
+  const slot=document.getElementById('demo-slot');
+  slot.innerHTML=`<div style="border:1px solid #ddd;border-radius:8px;overflow:hidden">
+    <div style="background:#f0f0f0;padding:7px 14px;font-size:13px;border-bottom:1px solid #ddd;display:flex;gap:6px;align-items:center">
+      <span>🌐</span><span style="color:#555">www.σχολειο.gr/ζωα</span></div>
+    <div id="sc" style="height:170px;overflow-y:scroll;padding:14px;font-size:14px;line-height:1.85">
+      <h3 style="font-size:16px;font-weight:500;margin-bottom:10px">🦁 Ζώα της Αφρικής</h3>
+      <p>Η Αφρική φιλοξενεί τεράστια ποικιλία ζώων.</p>
+      <p>🐘 <strong>Ελέφαντας:</strong> Το μεγαλύτερο χερσαίο ζώο.</p>
+      <p>🦒 <strong>Καμηλοπάρδαλη:</strong> Το ψηλότερο ζώο!</p>
+      <p>🦁 <strong>Λιοντάρι:</strong> Ο «βασιλιάς».</p>
+      <p>🦓 <strong>Ζέβρα:</strong> Μαύρες/άσπρες ρίγες.</p>
+      <p>🐊 <strong>Κροκόδειλος:</strong> Κοντά σε ποτάμια.</p>
+      <p>🦏 <strong>Ρινόκερος:</strong> Κέρατα στη μύτη.</p>
+      <p>🦛 <strong>Ιπποπόταμος:</strong> Σε λίμνες.</p>
+      <p style="color:#4f46e5;font-weight:500">👇 Scroll για να δεις περισσότερα!</p></div></div>
+  <div class="demo-feedback" id="scfb">Χρησιμοποίησε τον τροχό!</div>`;
+  document.getElementById('sc').addEventListener('scroll',()=>{document.getElementById('scfb').textContent='✅ Μπράβο!';});
+}
+function demoKeyCombo(k1,k2,action,result,color){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="min-height:140px;flex-direction:row;gap:2.5rem;justify-content:center;flex-wrap:wrap">
+    <div style="text-align:center">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span class="kbd">${k1}</span><span style="font-size:18px">+</span><span class="kbd">${k2}</span></div>
+      <div style="font-size:22px;font-weight:500;color:${color}">${action}</div></div>
+    <div style="max-width:220px;display:flex;align-items:center">
+      <div style="font-size:14px;color:#666;line-height:1.75">${result}</div></div></div>`;
+}
+function demoCopyIntro(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="min-height:150px;flex-direction:column;gap:16px">
+    <div style="font-size:16px;font-weight:500">📋 Αντιγραφή = Δεξί κλικ → «Αντιγραφή»</div>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center">
+      <div style="text-align:center"><div style="font-size:44px">📄</div><div style="font-size:12px;margin-top:4px">Πρωτότυπο</div><div style="font-size:11px;color:#10b981">παραμένει!</div></div>
+      <div style="font-size:28px">→</div>
+      <div style="text-align:center"><div style="font-size:44px">📋</div><div style="font-size:12px;margin-top:4px">Clipboard</div></div>
+      <div style="font-size:28px">+</div>
+      <div style="text-align:center"><div style="font-size:44px">📄</div><div style="font-size:12px;margin-top:4px">Αντίγραφο</div></div></div></div>`;
+}
+function demoPasteIntro(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div class="demo-area" style="min-height:150px;flex-direction:column;gap:16px">
+    <div style="font-size:16px;font-weight:500">📌 Επικόλληση = Δεξί κλικ → «Επικόλληση»</div>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center">
+      <div style="text-align:center"><div style="font-size:44px">📋</div><div style="font-size:12px;margin-top:4px">Clipboard</div></div>
+      <div style="font-size:28px">→</div>
+      <div style="text-align:center"><div style="font-size:44px">📄</div><div style="font-size:12px;margin-top:4px">Νέα θέση</div></div></div>
+    <div style="font-size:13px;color:#666;text-align:center">Το clipboard δεν «αδειάζει» — επικόλλα όσες φορές θες!</div></div>`;
+}
+function demoCopyRightClick(){
+  const slot=document.getElementById('demo-slot');let clipboard=null,copied=false;
+  const r=()=>{
+    slot.innerHTML=`<div style="font-size:13px;color:#888;text-align:center;margin-bottom:8px">Κάνε <strong>δεξί κλικ</strong> στο αρχείο → «Αντιγραφή»</div>
+    <div class="file-explorer">
+      <div class="fe-titlebar"><div class="fe-dot" style="background:#ff5f57"></div><div class="fe-dot" style="background:#febc2e"></div><div class="fe-dot" style="background:#28c840"></div><span style="margin-left:8px;font-size:12px">📁 Έγγραφα</span></div>
+      <div class="fe-body"><div class="fe-sidebar"><div class="active">📁 Έγγραφα</div><div>🖼️ Εικόνες</div></div>
+        <div class="fe-main" id="fm-src">
+          <div class="fe-item ${copied?'selected':''}" id="src-file" style="cursor:pointer;opacity:${copied?0.6:1}"><span>📄</span><span>Εργασία.txt</span></div>
+          <div class="fe-item"><span>📄</span><span>Σημειώσεις.txt</span></div></div></div></div>
+    ${clipboard?`<div style="margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:13px">📋 Clipboard: <strong>📄 Εργασία.txt</strong> — τώρα πήγαινε στο επόμενο!</div>`:''}
+    <div class="demo-feedback">${copied?'✅ Αντιγράφηκε! Πάτα «Επόμενο»':'Δεξί κλικ στο 📄'}</div>`;
+    document.getElementById('src-file').addEventListener('mousedown',e=>{if(e.button===2){e.stopPropagation();showCtx(e.clientX,e.clientY,[{label:'📂 Άνοιγμα',fn:''},'sep',{label:'📋 Αντιγραφή',fn:'window._doCopy()'},{label:'✂️ Αποκοπή',fn:''},'sep',{label:'🗑️ Διαγραφή',fn:''}]);}});
+  };
+  window._doCopy=()=>{hideCtx();clipboard='Εργασία.txt';copied=true;r();};r();
+}
+function demoPasteRightClick(){
+  const slot=document.getElementById('demo-slot');let pasteCount=0;
+  const r=()=>{
+    slot.innerHTML=`<div style="font-size:13px;color:#888;text-align:center;margin-bottom:8px">Κάνε <strong>δεξί κλικ</strong> στον κενό χώρο → «Επικόλληση»</div>
+    <div style="display:flex;gap:10px">
+      <div class="file-explorer" style="flex:1"><div class="fe-titlebar"><span style="font-size:12px">📁 Έγγραφα (πηγή)</span></div>
+        <div class="fe-body"><div class="fe-main" style="padding:8px"><div class="fe-item" style="opacity:0.5"><span>📄</span><span>Εργασία.txt</span></div></div></div></div>
+      <div style="display:flex;align-items:center;font-size:22px">→</div>
+      <div class="file-explorer" style="flex:1"><div class="fe-titlebar"><span style="font-size:12px">📁 Εικόνες</span></div>
+        <div class="fe-body"><div class="fe-main" id="dest-main" style="padding:8px;cursor:context-menu;min-height:80px">
+          <div class="fe-item"><span>🖼️</span><span>Φωτο.jpg</span></div>
+          ${Array.from({length:pasteCount},(_,i)=>`<div class="fe-item selected"><span>📄</span><span>${i===0?'Εργασία.txt':i===1?'Εργασία(2).txt':'Εργ.('+( i+1)+').txt'}</span></div>`).join('')}
+          ${!pasteCount?`<div style="font-size:11px;color:#aaa;padding:8px;width:100%">Δεξί κλικ εδώ...</div>`:''}</div></div></div></div>
+    <div class="demo-feedback">${pasteCount===0?'Δεξί κλικ στον κενό χώρο':pasteCount===1?'✅ Επικολλήθηκε! Δοκίμασε ξανά!':'🎉 Επικόλλησες '+pasteCount+' φορές!'}</div>`;
+    document.getElementById('dest-main').addEventListener('mousedown',e=>{if(e.button===2){e.stopPropagation();showCtx(e.clientX,e.clientY,[{label:'📄 Νέο αρχείο',fn:''},{label:'📁 Νέος φάκελος',fn:''},'sep',{label:'📌 Επικόλληση',fn:'window._doPaste()'},'sep',{label:'⚙️ Ιδιότητες',fn:''}]);}});
+  };
+  window._doPaste=()=>{hideCtx();pasteCount++;r();};r();
+}
+function demoCutCompare(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="demo-area" style="min-height:150px;flex-direction:column;gap:10px">
+      <div style="font-weight:500;font-size:15px;color:#4f46e5">📋 Αντιγραφή</div>
+      <div style="font-size:30px">📄 → 📋 + 📄</div>
+      <div style="font-size:13px;color:#666;text-align:center">Πρωτότυπο <strong>παραμένει</strong></div></div>
+    <div class="demo-area" style="min-height:150px;flex-direction:column;gap:10px">
+      <div style="font-weight:500;font-size:15px;color:#dc2626">✂️ Αποκοπή</div>
+      <div style="font-size:30px">📄 → 📋 ✗</div>
+      <div style="font-size:13px;color:#666;text-align:center">Πρωτότυπο <strong>φεύγει</strong></div></div></div>`;
+}
+function demoCutRightClick(){
+  const slot=document.getElementById('demo-slot');let phase='idle';
+  const r=()=>{
+    const cutDone=phase==='cut'||phase==='pasted',pasteDone=phase==='pasted';
+    slot.innerHTML=`<div style="font-size:13px;color:#888;text-align:center;margin-bottom:8px">
+      ${phase==='idle'?'Βήμα 1: Δεξί κλικ στο αρχείο → «Αποκοπή»':phase==='cut'?'Βήμα 2: Δεξί κλικ στον φάκελο → «Επικόλληση»':'🎉 Μετακινήθηκε!'}</div>
+    <div style="display:flex;gap:10px">
+      <div class="file-explorer" style="flex:1"><div class="fe-titlebar"><span style="font-size:12px">📁 Έγγραφα</span></div>
+        <div class="fe-body"><div class="fe-main" style="padding:8px">
+          <div class="fe-item" id="cut-file" style="cursor:pointer;opacity:${pasteDone?0.15:cutDone?0.35:1}">
+            <span>📄</span><span style="font-style:${cutDone?'italic':'normal'}">${cutDone?'Αποκόπηκε':'Εργασία.txt'}</span></div></div></div></div>
+      <div style="display:flex;align-items:center;font-size:22px">→</div>
+      <div class="file-explorer" style="flex:1"><div class="fe-titlebar"><span style="font-size:12px">📁 Εικόνες</span></div>
+        <div class="fe-body"><div class="fe-main" id="cut-dest" style="padding:8px;cursor:${cutDone&&!pasteDone?'context-menu':'default'};min-height:80px">
+          <div class="fe-item"><span>🖼️</span><span>Φωτο.jpg</span></div>
+          ${pasteDone?`<div class="fe-item selected"><span>📄</span><span>Εργασία.txt</span></div>`:''}</div></div></div></div>
+    <div class="demo-feedback">${phase==='idle'?'Δεξί κλικ στο 📄':phase==='cut'?'✂️ Αποκόπηκε! Τώρα δεξί κλικ στον φάκελο':'✅ Μετακινήθηκε!'}</div>
+    ${pasteDone?`<button class="btn btn-secondary" style="margin-top:8px;font-size:13px" onclick="window._cutReset()">Ξανά</button>`:''}`;
+    if(phase==='idle'){document.getElementById('cut-file').addEventListener('mousedown',e=>{if(e.button===2){e.stopPropagation();showCtx(e.clientX,e.clientY,[{label:'📂 Άνοιγμα',fn:''},'sep',{label:'📋 Αντιγραφή',fn:''},{label:'✂️ Αποκοπή',fn:'window._doCut()'},'sep',{label:'🗑️ Διαγραφή',fn:''}]);}});}
+    if(phase==='cut'){document.getElementById('cut-dest').addEventListener('mousedown',e=>{if(e.button===2){e.stopPropagation();showCtx(e.clientX,e.clientY,[{label:'📌 Επικόλληση',fn:'window._doCutPaste()'},'sep',{label:'📁 Νέος φάκελος',fn:''}]);}});}
+  };
+  window._doCut=()=>{hideCtx();phase='cut';r();};
+  window._doCutPaste=()=>{hideCtx();phase='pasted';r();};
+  window._cutReset=()=>{phase='idle';r();};r();
+}
+function demoFolderWhy(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="demo-area" style="min-height:140px;flex-direction:column;gap:5px">
+      <div style="font-size:13px;color:#dc2626;font-weight:500">❌ Χωρίς οργάνωση</div>
+      <div style="font-size:12px;line-height:1.9;color:#666">📄 math.docx<br>📄 photo.jpg<br>📄 notes.txt<br>📄 history.pdf</div></div>
+    <div class="demo-area" style="min-height:140px;flex-direction:column;gap:5px">
+      <div style="font-size:13px;color:#10b981;font-weight:500">✅ Με φακέλους</div>
+      <div style="font-size:12px;line-height:1.9;color:#666">📁 Μαθήματα<br>&nbsp;&nbsp;📄 math.docx<br>&nbsp;&nbsp;📄 notes.txt<br>📁 Φωτογραφίες<br>&nbsp;&nbsp;📄 photo.jpg</div></div></div>`;
+}
+function demoFolderCreate(){
+  const slot=document.getElementById('demo-slot');let state='start',name='Νέος φάκελος';
+  const r=()=>{
+    slot.innerHTML=`<div class="file-explorer">
+      <div class="fe-titlebar"><div class="fe-dot" style="background:#ff5f57"></div><div class="fe-dot" style="background:#febc2e"></div><div class="fe-dot" style="background:#28c840"></div><span style="margin-left:8px;font-size:12px">📁 Έγγραφα</span></div>
+      <div class="fe-toolbar"><button onclick="window._fcc()">+ Νέος φάκελος</button><span style="font-size:12px;color:#666">ή Ctrl+Shift+N</span></div>
+      <div class="fe-body"><div class="fe-sidebar"><div class="active">📁 Έγγραφα</div><div>🖼️ Εικόνες</div></div>
+        <div class="fe-main">
+          <div class="fe-item"><span>📄</span><span>Εργασία.docx</span></div>
+          ${state!=='start'?`<div class="fe-item selected"><span>📁</span><span>${state==='naming'?`<input id="fn" value="${name}" style="width:54px;font-size:10px;border:1px solid #4f46e5;border-radius:2px" onkeydown="window._fcn(event)">`:name}</span></div>`:''}</div></div></div>
+    <div class="demo-feedback">${{start:'Πάτησε «+ Νέος φάκελος»',created:'Δώσε όνομα + Enter',naming:'Πληκτρολόγησε...',named:`✅ «${name}» δημιουργήθηκε!`}[state]}</div>`;
+    if(state==='naming')setTimeout(()=>document.getElementById('fn')?.focus(),50);
+  };
+  window._fcc=()=>{state='created';r();setTimeout(()=>{state='naming';r();},400);};
+  window._fcn=(e)=>{if(e.key==='Enter'){name=e.target.value||'Νέος φάκελος';state='named';r();}};r();
+}
+function demoFolderRename(){
+  const slot=document.getElementById('demo-slot');let editing=false,name='Παλιό Όνομα';
+  const r=()=>{
+    slot.innerHTML=`<div class="file-explorer"><div class="fe-titlebar"><span style="margin-left:4px;font-size:12px">📁 Έγγραφα</span></div>
+      <div class="fe-body"><div class="fe-main" style="padding:12px">
+        <div class="fe-item selected" ondblclick="window._fre()"><span>📁</span>
+          <span>${editing?`<input id="fri" value="${name}" style="width:58px;font-size:10px;border:1px solid #4f46e5" onkeydown="window._frk(event)">`:name}</span></div></div></div></div>
+    <button class="btn btn-secondary" style="font-size:13px;padding:7px 14px;margin-top:10px" onclick="window._fre()">F2 (Μετονομασία)</button>
+    <div class="demo-feedback">${editing?'Πληκτρολόγησε + Enter':'F2 ή διπλό κλικ'}</div>`;
+    if(editing)setTimeout(()=>document.getElementById('fri')?.focus(),50);
+  };
+  window._fre=()=>{editing=true;r();};
+  window._frk=(e)=>{if(e.key==='Enter'){name=e.target.value;editing=false;r();}if(e.key==='Escape'){editing=false;r();}};r();
+}
+function demoDelete(){
+  const slot=document.getElementById('demo-slot');let sel=false,deleted=false;
+  const r=()=>{
+    slot.innerHTML=`<div class="file-explorer"><div class="fe-titlebar"><span style="margin-left:4px;font-size:12px">📁 Έγγραφα</span></div>
+      <div class="fe-body"><div class="fe-main" style="padding:10px;gap:10px">
+        ${!deleted?`<div class="fe-item ${sel?'selected':''}" id="delfile" onclick="window._ds()" style="cursor:pointer"><span>📄</span><span>Αρχείο.txt</span></div>`:`<div style="font-size:12px;color:#aaa;padding:8px">📭 Άδεια</div>`}
+        <div class="fe-item"><span>📄</span><span>Εργασία.docx</span></div></div></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-secondary" style="font-size:13px;padding:7px 14px" onclick="window._ds()">Επιλογή</button>
+      <button class="btn btn-secondary" style="font-size:13px;padding:7px 14px;color:#dc2626" onclick="window._dd()">Delete</button>
+      <button class="btn btn-secondary" style="font-size:13px;padding:7px 14px" onclick="window._dr()">Ξανά</button></div>
+    <div class="demo-feedback">${deleted?'✅ Στον Κάδο!':sel?'✓ Επιλέχτηκε! Πάτα Delete':'Κλικ για επιλογή'}</div>`;
+  };
+  window._ds=()=>{if(!deleted){sel=true;r();}};
+  window._dd=()=>{if(sel&&!deleted){deleted=true;r();}};
+  window._dr=()=>{sel=false;deleted=false;r();};r();
+}
+function demoRecycleBin(){
+  document.getElementById('demo-slot').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="demo-area" style="min-height:140px;flex-direction:column;gap:10px">
+      <div style="font-size:52px">🗑️</div><div style="font-size:14px;font-weight:500">Κάδος Ανακύκλωσης</div>
+      <div style="font-size:13px;color:#666;text-align:center">Κρατάει τα διαγραμμένα.<br>Διπλό κλικ για άνοιγμα.</div></div>
+    <div class="demo-area" style="min-height:140px;flex-direction:column;gap:8px">
+      <div style="font-size:14px;font-weight:500">Ανάκτηση:</div>
+      <div style="font-size:13px;color:#666;line-height:2;text-align:left">1. Άνοιξε τον Κάδο<br>2. Δεξί κλικ στο αρχείο<br>3. «Επαναφορά»<br>4. Επιστρέφει!</div></div></div>`;
+}
+function demoSelectMulti(){
+  const slot=document.getElementById('demo-slot');const files=['📄 Μαθήματα.docx','📄 Ασκήσεις.pdf','📄 Φωτο.jpg','📁 Εργασίες','📄 Σημειώσεις.txt','📄 Slides.pptx'];let sel=new Set();
+  const r=()=>{
+    slot.innerHTML=`<div class="file-explorer"><div class="fe-titlebar"><span style="margin-left:4px;font-size:12px">📁 Έγγραφα — ${sel.size} επιλεγμένα</span></div>
+      <div class="fe-toolbar"><button onclick="window._sa()">Ctrl+A</button><button onclick="window._sc()">Αποεπιλογή</button></div>
+      <div class="fe-main" style="padding:10px">
+        ${files.map((f,i)=>`<div class="fe-item ${sel.has(i)?'selected':''}" onclick="window._sk(${i},event)" style="cursor:pointer">
+          <span>${f.split(' ')[0]}</span><span style="font-size:10px">${f.split(' ').slice(1).join(' ')}</span></div>`).join('')}</div></div>
+    <div class="demo-feedback">${sel.size?`${sel.size} επιλεγμένα`:'Κλικ | Ctrl+κλικ | Ctrl+A'}</div>`;
+  };
+  window._sa=()=>{files.forEach((_,i)=>sel.add(i));r();};window._sc=()=>{sel.clear();r();};
+  window._sk=(i,e)=>{if(e.ctrlKey||e.metaKey){sel.has(i)?sel.delete(i):sel.add(i);}else{sel.clear();sel.add(i);}r();};r();
+}
+function demoSelectPractice(){
+  const slot=document.getElementById('demo-slot');const files=['📄 Α.txt','📄 Β.docx','📁 Φάκελος','📄 Γ.pdf','📄 Δ.jpg'];let sel=new Set(),task=0;
+  const tasks=[{desc:'Επίλεξε ΜΟΝΟ «Α.txt»',check:()=>sel.size===1&&sel.has(0)},{desc:'Επίλεξε ΚΑΙ «Γ.pdf» (Ctrl+κλικ)',check:()=>sel.has(0)&&sel.has(3)&&sel.size===2},{desc:'Επίλεξε ΟΛΑ (Ctrl+A)',check:()=>sel.size===5}];
+  const r=()=>{
+    const done=task>=tasks.length;
+    slot.innerHTML=`<div class="highlight-box" style="margin-bottom:10px">${done?'🎉 Τέλεια!':tasks[task].desc}</div>
+    <div class="file-explorer"><div class="fe-toolbar"><button onclick="window._spa()">Ctrl+A</button><button onclick="window._spc()">Αποεπιλογή</button></div>
+      <div class="fe-main" style="padding:10px">
+        ${files.map((f,i)=>`<div class="fe-item ${sel.has(i)?'selected':''}" onclick="window._spk(${i},event)" style="cursor:pointer">
+          <span>${f.split(' ')[0]}</span><span style="font-size:10px">${f.split(' ')[1]}</span></div>`).join('')}</div></div>`;
+    if(!done&&tasks[task].check()){task++;setTimeout(r,400);}
+  };
+  window._spa=()=>{files.forEach((_,i)=>sel.add(i));r();};window._spc=()=>{sel.clear();r();};
+  window._spk=(i,e)=>{if(e.ctrlKey||e.metaKey){sel.has(i)?sel.delete(i):sel.add(i);}else{sel.clear();sel.add(i);}r();};r();
+}
+function demoQuiz(questions){
+  const slot=document.getElementById('demo-slot');let qi=0,score=0,ans=null;
+  const r=()=>{
+    if(qi>=questions.length){
+      slot.innerHTML=`<div class="demo-area" style="min-height:160px;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:6px;justify-content:center;font-size:28px">${score>=questions.length?'⭐⭐⭐':score>0?'⭐⭐':'⭐'}</div>
+        <div style="font-size:20px;font-weight:500">${score}/${questions.length} σωστές!</div>
+        <div style="font-size:15px;color:#666">${score===questions.length?'Τέλεια!':'Συνέχισε!'}</div>
+        <button class="btn btn-secondary" onclick="window._qr()">Ξανά</button></div>`;return;
+    }
+    const q=questions[qi];
+    slot.innerHTML=`<div class="demo-area" style="min-height:210px;flex-direction:column;padding:1.2rem">
+      <div style="font-size:15px;font-weight:500;margin-bottom:14px;text-align:center">${q.q}</div>
+      <div class="quiz-options">${q.opts.map((o,i)=>`<div class="quiz-opt ${ans!==null?(i===q.correct?'correct':ans===i?'wrong':''):''}" onclick="window._qa(${i})">${o}</div>`).join('')}</div>
+      ${ans!==null?`<div class="demo-feedback">${ans===q.correct?'✅ Σωστό!':'❌ Λάθος! Σωστό: '+q.opts[q.correct]}</div>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="window._qn()">Επόμενο →</button>`:''}</div>`;
+  };
+  window._qa=(i)=>{if(ans!==null)return;ans=i;if(i===questions[qi].correct)score++;r();};
+  window._qn=()=>{qi++;ans=null;r();};window._qr=()=>{qi=0;score=0;ans=null;r();};r();
+}
+
+render();
+</script>
+</body>
+</html>
